@@ -1,0 +1,96 @@
+# DeepScene Forest Semantic Segmentations
+dataset:
+  name: "airlab_semseg"
+  version: "1.0"
+  file_format: raw
+  label_format: "png"
+  image_format: "jpg"
+  dataloader: IDataLoader
+  datareader: SemsegAirLab
+  reader_pars:
+    executor:
+      name: "local"
+    data_source: "workspace/grassland/outdoor_datasets/Airlab_yamaha_v0"
+    mini_source: "workspace/grassland/outdoor_datasets/Airlab_yamaha_v0"
+    datasets:
+      train:
+        image_path: "images/train"
+        semseg_label: "annotations/train"
+      valid:
+        image_path: "images/valid"
+        semseg_label: "annotations/valid"
+      mini:
+        image_path: "images/valid"
+        semseg_label: "annotations/valid"
+
+  num_workers: 1
+  persistent_workers: True
+  batch_size: 8
+  drop_last: false
+  per_gpu_scaling: False
+  fp16_batch_size: 64
+  classes:  # class-code in BGR manner
+    grass:
+      - [0, 255, 128]
+    vegetation:
+      - [0, 80, 40]
+      - [0, 160, 0]
+    pavement:
+      - [30, 76, 156]
+      - [153, 176, 178]
+    sky:
+      - [255, 88, 1]
+    obstacle:
+      - [0, 0, 255]
+      - [255, 255, 255]
+    ignored:
+
+  class_of_interest:    # use List to resere squence
+    - category: background   # always having background at zero
+      weight: 1.0
+    - category: grass
+      weight: 1.0
+    - category: vegetation
+      weight: 1.0
+    # - category: sky
+    #   weight: 1.0
+    - category: ignored  # always having ingored at -1
+      weight: 1.0
+
+
+proto:
+  executor:
+    name: "local"
+  # storage: "mlData/ProtoDatasets"
+  storage: "y_tempwork/ProtoDatasets"
+  sample_named_by: "id"  # name sample by ["id", "guid"], dft "id"
+
+
+parquet:
+  executor:
+    name: local
+  schema: Det2DProtoSchema
+  core: 2
+  batch_size: 5  #500
+  # storage: mlData/ParquetStore
+  storage: y_tempwork/ParquetStore
+
+
+indexing:
+  executor:
+    name: "s3fs"
+    profile: "here"
+  write_proto: false
+  to_catalog: true
+  index_path: "" # "mlData/Raw/av/bdd100k/indexing"
+  index_catalog: "eve-ml-data/indexing/detection2d"
+  catalogs:
+    imtable:
+      parquet: image_indexing
+      s3prefix: image
+    otable:
+      parquet: obj2d_indexing
+      s3prefix: obj2d
+    atable:
+      parquet: obj2d_attributes
+      s3prefix: attributes

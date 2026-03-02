@@ -1,0 +1,73 @@
+# Eric's semantic segmentation experiment
+# Raw datareader
+experiment:   # keyward **datasets** for multi-dataset loading framwork
+  dataset:
+    _nested_entries: True
+    group_params:
+      name: vrobot_grass
+      dataloader: IDataLoader
+      num_workers: 1
+      persistent_workers: True
+      batch_size: 16
+      drop_last: false
+      per_gpu_scaling: False
+      fp16_batch_size: 64
+      num_classes: 3   # ! update this value based coi wo ignored
+    entries:
+      rellis:
+        data: outdoor_rellis_semseg
+        augment: augment_outdoor_semseg_00
+      rugd:
+        data: outdoor_rugd_semseg
+        augment: augment_outdoor_semseg_00
+      deepscene:
+        data: outdoor_deepscene_semseg
+        augment: augment_outdoor_semseg_00
+      outdoor:
+        data: outdoor_challenge_semseg
+        augment: augment_outdoor_semseg_00
+      airlab:
+        data: outdoor_airlab_semseg
+        augment: augment_outdoor_semseg_00
+  criterion: loss_semseg_00
+  model: mdl_semseg_00
+  # model: mdl_semseg_01
+
+---
+train:
+  epochs: 100
+  is_fp16_used: False
+  train_folder: "temp_out/train_logs"
+  optimizer_params:            # REQUIRED KEYWORD, parameters for the optimizer
+    _key_value: False  # KEYWORD, if True, there may be several optimizers and then they should be wrapped in key-value
+    layerwise_params:  # KEYWORD, optimizer parameters for different network layers, optional
+      # conv1.*:  # regexp with layer name
+      #     lr: 0.001
+      #     weight_decay: 0.0003
+      # encoder.conv.*:
+      #     lr: 0.002
+      # encoder*:  # regexp with layer name
+      #     lr: 0.0005
+      #     weight_decay: 0.00003
+    no_bias_weight_decay: True  # KEYWORD whether to remove weight decay from the all bias parameters of the network (Default is True)
+    # lr_linear_scaling:  # KEYWORD, parameters for linear lr scaling
+    #     lr: 0.001
+    #     base_batch_size: 64  # KEYWORD, size of the base batch size before scaling
+    optimizer: Adam          # REQUIRED KEYWORD [torch.optim *(Adam), Lamb, QHAdamW, RAdam, Ralamb]
+    optimizer_ext: null      # Lookahead or null
+    lr: 0.0005               # 0.0001
+    weight_decay: 0.0001     # 0.0003
+
+  # sampler_params: BatchSchedulerSampler
+  sampler_params: null
+
+  scheduler_params:
+    scheduler: ReduceLROnPlateau      # null, MultiStepLR, ReduceLROnPlateau
+    factor: 0.1
+    patience: 4
+
+  main_metric: loss             # save our best checkpoint by Trevsky metric
+  minimize_metric: True         # IoU needs to be maximized.
+  verbose: True                 # pass True for more precise training process logging
+  timeit: False                 # pass True to measure execution time of different parts of train process
+

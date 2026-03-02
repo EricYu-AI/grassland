@@ -1,0 +1,23 @@
+# mobilenet v2 encoder
+model:
+  model_name: "vmm.FPN"
+  model_args:
+    encoder_name: "resnet18"
+    encoder_weights: "imagenet"  # one of [None (random initialization), 'imagenet']
+    activation: "sigmoid"
+  runner_params:
+    input_key: image
+    target_key: mask
+    output_key: logits
+    loss_key: loss
+  classification:
+    active: False
+    pooling: avg            # one of 'avg', 'max'
+    dropout: 0.5
+    activation: null
+  segmentation:
+    active: True
+  detection:
+    active: False
+  keypoints:
+    active: False

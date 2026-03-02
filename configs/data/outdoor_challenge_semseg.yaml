@@ -1,0 +1,113 @@
+# DeepScene Forest Semantic Segmentations
+dataset:
+  name: "outdoor_challenge"
+  version: "1.0"
+  file_format: raw
+  label_format: "png"
+  image_format: "png"
+  dataloader: IDataLoader
+  datareader: SemsegOutDoor
+  reader_pars:
+    executor:
+      name: "local"
+    data_source: "workspace/grassland/outdoor_datasets/tas500v1.1"
+    mini_source: ""
+    datasets:
+      train:
+        image_path: "train"
+        semseg_label_color: "train_labels"
+        semseg_label: "train_labels_ids"
+      valid:
+        image_path: "val"
+        semseg_label_color: "val_labels"
+        semseg_label: "val_labels_ids"
+      mini:
+        image_path: "val"
+        semseg_label_color: "val_labels"
+        semseg_label: "val_labels_ids"
+
+  num_workers: 1
+  persistent_workers: True
+  batch_size: 8
+  drop_last: false
+  per_gpu_scaling: False
+  fp16_batch_size: 64
+  classes:  # class-code in BGR manner
+    grass:
+      - 6  # low grass
+      - 7  # high grass
+    vegetation:
+      - 4  # bush
+      - 5  # forest
+      - 8  # misc. vegetation
+      - 9  # tree crown
+      - 10 # tree trunk
+    pavement:
+      - 0  # asphalt
+      - 1  # gravel
+      - 2  # soil
+      - 3  # sand
+    sky:
+      - 16
+    obstacle:
+      - 11  # building
+      - 13  # wall
+      - 14  # car
+      - 15  # bus
+      - 17  # misc. object
+      - 18  # pole
+      - 19  # traffic sign
+      - 20  # person
+      - 21  # animal
+    ignored:
+      - 12  # fence
+
+  class_of_interest:    # use List to resere squence
+    - category: background   # always having background at zero
+      weight: 1.0
+    - category: grass
+      weight: 1.0
+    - category: vegetation
+      weight: 1.0
+    # - category: sky
+    #   weight: 1.0
+    - category: ignored  # always having ingored at -1
+      weight: 1.0
+
+
+proto:
+  executor:
+    name: "local"
+  # storage: "mlData/ProtoDatasets"
+  storage: "y_tempwork/ProtoDatasets"
+  sample_named_by: "id"  # name sample by ["id", "guid"], dft "id"
+
+
+parquet:
+  executor:
+    name: local
+  schema: Det2DProtoSchema
+  core: 2
+  batch_size: 5  #500
+  # storage: mlData/ParquetStore
+  storage: y_tempwork/ParquetStore
+
+
+indexing:
+  executor:
+    name: "s3fs"
+    profile: "here"
+  write_proto: false
+  to_catalog: true
+  index_path: "" # "mlData/Raw/av/bdd100k/indexing"
+  index_catalog: "eve-ml-data/indexing/detection2d"
+  catalogs:
+    imtable:
+      parquet: image_indexing
+      s3prefix: image
+    otable:
+      parquet: obj2d_indexing
+      s3prefix: obj2d
+    atable:
+      parquet: obj2d_attributes
+      s3prefix: attributes

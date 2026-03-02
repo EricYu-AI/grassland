@@ -1,0 +1,80 @@
+augment:
+  augmentation_fn: null
+  tta: False
+  shared:
+    im_width: &imwidth 640
+    im_height: &imheight 480
+  transform_params:
+    _key_value: True
+    train:
+      transform: A.Compose
+      transforms:
+        - transform: A.GaussNoise
+          p: 0.2
+        - transform: A.OneOf
+          transforms:
+          - transform: A.CLAHE
+            p: 1
+          - transform: A.RandomBrightnessContrast
+            brightness_limit: [-0.1, 0.2]
+            contrast_limit: 0.
+            p: 1
+          - transform: A.RandomGamma
+            p: 1
+          p: 0.9
+        - transform: A.OneOf
+          transforms:
+          - transform: A.Sharpen
+            p: 1
+          - transform: A.Blur
+            blur_limit: 3
+            p: 1
+          - transform: A.MotionBlur
+            blur_limit: 3
+            p: 1
+          p: 0.9
+        - transform: A.Perspective
+          p: 0.1
+        - transform: A.HorizontalFlip
+          p: 0.5
+        - transform: A.ShiftScaleRotate
+          scale_limit: 0.1
+          rotate_limit: 5
+          shift_limit: 0.01
+          p: 0.9
+          border_mode: 0
+        - transform: A.SmallestMaxSize
+          max_size: 480
+          # always_apply: True
+          p: 1.0
+        - transform: A.RandomResizedCrop
+          # height: *imheight
+          # width: *imwidth
+          size: [*imheight, *imwidth]
+          scale: [0.2, 1.0]
+          ratio: [0.75, 1.3333333333333333]
+          # always_apply: True
+          p: 1.0
+
+    valid:
+      &valid_transforms
+      transform: A.Compose
+      transforms:
+        # - transform: A.PadIfNeeded
+        #   min_height: *imheight
+        #   min_width: *imwidth
+        - transform: A.SmallestMaxSize
+          max_size: 480
+          # always_apply: True
+          p: 1.0
+        - transform: A.RandomResizedCrop
+          # height: *imheight
+          # width: *imwidth
+          size: [*imheight, *imwidth]
+          scale: [1.0, 1.0]
+          ratio: [1.0, 1.0]
+          # always_apply: True
+          p: 1.0
+
+    test:
+      *valid_transforms

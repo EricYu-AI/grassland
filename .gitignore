@@ -1,0 +1,13 @@
+.pyc
+__pycache__
+local_data/
+temp_data/
+.vscode
+outputs/
+output/
+legacy/
+.DS_Store
+temp_out/
+.env
+TODOs/
+dev/

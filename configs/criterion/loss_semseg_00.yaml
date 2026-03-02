@@ -1,0 +1,71 @@
+criterion_params:
+  _key_value: True
+  bce:
+    criterion: C.BCELossWzBlocker
+    blocker_at_last_cn: true
+  focal:
+    criterion: V.VmoFocalLossMultiClass
+  dice:
+    criterion: C.DiceLoss
+    mode: "macro"
+  iou:
+    criterion: C.IoULoss
+    mode: "macro"
+  trevsky:
+    criterion: C.TrevskyLoss
+    alpha: 0.3     # α+β= 1. Larger β weigh recall higher than precision (by placing more emphasis on false negatives).
+    beta: 0.7      # refer to the paper for reference values (https://arxiv.org/pdf/1706.05721.pdf)
+    mode: "macro"
+    blocker_at_last_cn: true
+
+callbacks_params:
+  loss_bce:
+    callback: C.CriterionCallback
+    target_key: semseg
+    input_key: logits
+    metric_key: loss_bce
+    criterion_key: bce
+  # loss_focal:
+  #   callback: C.CriterionCallback
+  #   target_key: semseg
+  #   input_key: logits
+  #   metric_key: loss_focal
+  #   criterion_key: focal
+  # loss_mcdice:
+  #   callback: C.CriterionCallback
+  #   target_key: semseg
+  #   input_key: logits
+  #   metric_key: loss_mcdice
+  #   criterion_key: dice
+  # loss_iou:
+  #   callback: C.CriterionCallback
+  #   target_key: semseg
+  #   input_key: logits
+  #   metric_key: loss_iou
+  #   criterion_key: iou
+  loss_trevsky:
+    callback: C.CriterionCallback
+    target_key: semseg
+    input_key: logits
+    metric_key: loss_trevsky
+    criterion_key: trevsky
+
+  loss_aggregator:
+    callback: C.MetricAggregationCallback
+    metric_key: &aggregated_loss loss
+    # mode: mean
+    # metrics: [loss_bce, loss_dice, loss_iou]
+    mode: weighted_sum  # ["sum", "weighted_sum", "mean", "weighted_mean"]
+    metrics:
+      # loss_mcdice: 1.0
+      # loss_focal: 1.0
+      # loss_iou: 1.0
+      loss_bce: 1.0
+      loss_trevsky: 1.0
+
+  early_stop:
+    callback: C.EarlyStoppingCallback
+    patience: 6
+    loader_key: valid
+    metric_key: loss
+    minimize: true
