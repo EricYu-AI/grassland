@@ -107,3 +107,7 @@ Split 'valid': 1134 samples, 70 batches
 ================================================
 
 ```
+
+## Demonstration
+
+[![Demo video](materials/demo.png)](materials/grassland_demo_640x.mp4)
