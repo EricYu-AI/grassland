@@ -44,8 +44,8 @@ class InferEngine(object):
 def main() -> None:
 
     # configurations
-    logpath = Path("workspace/grassland/train_logs")
-    exp = "a622875"
+    logpath = Path("/media/hai/hai/MaxEric_Backups/EricYu/backups/grassland/train_logs")
+    exp = "20220220_1145_a622875"
     logdir = logpath / exp
     config_file = logdir / "experiment.yaml"
     cfg = OmegaConf.load(config_file)
@@ -58,11 +58,12 @@ def main() -> None:
     ie = InferEngine(cfg, model_path)
     resize_fn = partial(resize_im, method=cv2.INTER_NEAREST, rt=1.0)
 
-    imdir = Path("workspace/grassland/outdoor_datasets/RELLIS_3D/images/00004")
+    imdir = Path("/media/hai/hai/MaxEric_Backups/EricYu/backups/grassland/outdoor_datasets/RELLIS_3D/images/00004")
     image_files = sorted([str(f) for f in imdir.glob("**/*.jpg")])
 
     use_tensor = True
     for imf in image_files:
+        print(f"processing {imf} ...")
         iminp, im = read_input(
             str(imf),
             preprocess_input,
@@ -71,9 +72,17 @@ def main() -> None:
             use_tensor=use_tensor,
         )
 
+        print(f"input image shape: {iminp.shape}")
+        print(f"input image dtype: {iminp.dtype}")
+        print(f"input image min: {iminp.min()}")
+        print(f"input image max: {iminp.max()}")
+
         emp = {"image": iminp}
         pred = ie.infer(emp)
         mask = pred[0].detach().cpu().numpy()
+
+        
+
         mask[mask > 0.5] = 1
         mask[mask <= 0.5] = 0
 
@@ -89,6 +98,8 @@ def main() -> None:
         key = cv2.waitKey(15)
         if key == 27:
             break
+        if key == 32:
+            cv2.waitKey(0)
 
 
 if __name__ == "__main__":
