@@ -63,7 +63,7 @@ def main() -> None:
 
     use_tensor = True
     for imf in image_files:
-        print(f"processing {imf} ...")
+        # print(f"processing {imf} ...")
         iminp, im = read_input(
             str(imf),
             preprocess_input,
@@ -72,17 +72,14 @@ def main() -> None:
             use_tensor=use_tensor,
         )
 
-        print(f"input image shape: {iminp.shape}")
-        print(f"input image dtype: {iminp.dtype}")
-        print(f"input image min: {iminp.min()}")
-        print(f"input image max: {iminp.max()}")
+        # print(f"input image shape: {iminp.shape}")
+        # print(f"input image dtype: {iminp.dtype}")
+        # print(f"input image min: {iminp.min()}")
+        # print(f"input image max: {iminp.max()}")
 
         emp = {"image": iminp}
         pred = ie.infer(emp)
         mask = pred[0].detach().cpu().numpy()
-
-        
-
         mask[mask > 0.5] = 1
         mask[mask <= 0.5] = 0
 
